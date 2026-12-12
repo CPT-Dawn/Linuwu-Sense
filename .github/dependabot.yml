@@ -1,0 +1,16 @@
+# Keeps the SHA-pinned actions current. Security updates are on in the
+# repo settings and arrive whenever an advisory lands.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps)"
