@@ -7,6 +7,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Daily too: a quiet tree still breaks when a toolchain or runner moves.
+  schedule:
+    - cron: "47 6 * * *"
 
 permissions:
   contents: read
@@ -30,3 +33,21 @@ jobs:
         run: make KVER="$(uname -r)"
       - name: Check the Python helpers parse
         run: python3 -m py_compile Linuwu-Sense.py profile-notifier.py
+
+  # Arch rolls to new kernels weeks before Ubuntu, and an out-of-tree module
+  # breaks on them first. The image is not pinned, on purpose.
+  arch:
+    name: Build against Arch's kernel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: archlinux:base-devel
+    steps:
+      - name: Install the kernel headers
+        run: pacman -Syu --noconfirm --needed linux-headers
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          kver=$(basename "$(dirname "$(ls -d /usr/lib/modules/*/build | head -1)")")
+          make KVER="$kver"
